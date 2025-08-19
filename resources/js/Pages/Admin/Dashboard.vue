@@ -33,15 +33,17 @@ const logout = () => {
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-md-4">
-                                    <div class="card border-primary mb-3">
-                                        <div class="card-header bg-primary text-white">
-                                            <i class="fas fa-users me-2"></i>Users
+                                    <Link href="/admin/quizzes" class="text-decoration-none">
+                                        <div class="card border-primary mb-3 h-100">
+                                            <div class="card-header bg-primary text-white">
+                                                <i class="fas fa-question-circle me-2"></i>Quizzes
+                                            </div>
+                                            <div class="card-body">
+                                                <h4 class="card-title">Manage</h4>
+                                                <p class="card-text">Create and manage quizzes</p>
+                                            </div>
                                         </div>
-                                        <div class="card-body">
-                                            <h4 class="card-title">1</h4>
-                                            <p class="card-text">Total Admin Users</p>
-                                        </div>
-                                    </div>
+                                    </Link>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="card border-success mb-3">
@@ -49,19 +51,19 @@ const logout = () => {
                                             <i class="fas fa-chart-line me-2"></i>Analytics
                                         </div>
                                         <div class="card-body">
-                                            <h4 class="card-title">100%</h4>
-                                            <p class="card-text">System Health</p>
+                                            <h4 class="card-title">0</h4>
+                                            <p class="card-text">Total Quiz Attempts</p>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="card border-info mb-3">
                                         <div class="card-header bg-info text-white">
-                                            <i class="fas fa-cog me-2"></i>Settings
+                                            <i class="fas fa-users me-2"></i>Users
                                         </div>
                                         <div class="card-body">
-                                            <h4 class="card-title">Active</h4>
-                                            <p class="card-text">System Status</p>
+                                            <h4 class="card-title">1</h4>
+                                            <p class="card-text">Total Admin Users</p>
                                         </div>
                                     </div>
                                 </div>
