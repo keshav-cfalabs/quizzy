@@ -1,61 +1,257 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🎯 Quizzy - Modern Quiz Management Platform
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="public/quizzy_banner.png" alt="Quizzy Banner" width="800">
 </p>
 
-## About Laravel
+<p align="center">
+  <strong>A comprehensive, modern quiz management system built with Laravel and Vue.js</strong>
+</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  <a href="#features">Features</a> •
+  <a href="#installation">Installation</a> •
+  <a href="#usage">Usage</a> •
+  <a href="#tech-stack">Tech Stack</a> •
+  <a href="#screenshots">Screenshots</a>
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## ✨ Features
 
-## Learning Laravel
+### 🔐 **User Management**
+- **Public Registration** - Users can sign up and create accounts
+- **Secure Authentication** - Login/logout with session management
+- **User Dashboard** - Personalized dashboard for quiz creators
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 📝 **Quiz Creation & Management**
+- **Intuitive Quiz Builder** - Create quizzes with title, description, and time limits
+- **Multiple Question Types**:
+  - Multiple Choice Questions (MCQ)
+  - True/False Questions
+  - Descriptive/Essay Questions
+- **Question Management** - Add, edit, delete, and reorder questions
+- **Quiz Activation** - Control when quizzes are available to participants
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 🎮 **Enhanced Quiz Taking Experience**
+- **Modern Interface** - Clean, responsive design
+- **Question Navigation** - Jump to any question with visual progress indicators
+- **Real-time Saving** - Answers saved automatically
+- **Timer Integration** - Countdown timer for timed quizzes
+- **Anti-Cheat Measures**:
+  - Disabled copy/paste operations
+  - Blocked developer tools (F12, Ctrl+Shift+I)
+  - Disabled right-click context menu
+  - Prevention of text selection
+  - Auto-submit on browser/tab close
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 📊 **Advanced Analytics & Reporting**
+- **Question-wise Analysis** - Detailed breakdown of each question's performance
+- **Manual Marking** - Grade descriptive answers with custom scoring
+- **Performance Metrics** - Score, percentage, correct answers tracking
+- **Participant Management** - View all quiz attempts and results
 
-## Laravel Sponsors
+### 🎨 **Modern UI/UX**
+- **Responsive Design** - Works seamlessly on desktop, tablet, and mobile
+- **Professional Interface** - Market-standard design with smooth animations
+- **Dark/Light Theme Support** - Modern color schemes
+- **Interactive Elements** - Hover effects, progress bars, and visual feedback
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 🔒 **Security Features**
+- **User Isolation** - Users can only manage their own quizzes
+- **Secure Quiz Taking** - Anti-cheat measures prevent cheating
+- **Data Protection** - Secure handling of user data and quiz responses
+- **Session Management** - Proper authentication and authorization
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## 🚀 Installation
 
-## Contributing
+### Prerequisites
+- PHP 8.1+
+- Composer
+- Node.js 16+
+- MySQL/PostgreSQL
+- Git
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Quick Setup
 
-## Code of Conduct
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/yourusername/quizzy.git
+   cd quizzy
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+2. **Install PHP dependencies**
+   ```bash
+   composer install
+   ```
 
-## Security Vulnerabilities
+3. **Install Node.js dependencies**
+   ```bash
+   npm install
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+4. **Environment setup**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-## License
+5. **Configure database**
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=quizzy
+   DB_USERNAME=your_username
+   DB_PASSWORD=your_password
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+6. **Run migrations**
+   ```bash
+   php artisan migrate
+   ```
+
+7. **Build assets**
+   ```bash
+   npm run build
+   ```
+
+8. **Start the application**
+   ```bash
+   php artisan serve
+   npm run dev
+   ```
+
+Visit `http://localhost:8000` to access Quizzy!
+
+---
+
+## 📖 Usage
+
+### For Quiz Creators
+
+1. **Register/Login** - Create an account or sign in
+2. **Create Quiz** - Set title, description, and time limit
+3. **Add Questions** - Create MCQ, True/False, or descriptive questions
+4. **Activate Quiz** - Make quiz available to participants
+5. **Share Link** - Distribute quiz URL to participants
+6. **Monitor Results** - View attempts and analyze performance
+
+### For Quiz Takers
+
+1. **Access Quiz** - Click on shared quiz link
+2. **Register** - Provide name and email to start
+3. **Take Quiz** - Navigate through questions with progress tracking
+4. **Submit** - Complete quiz with confirmation dialog
+5. **View Results** - See score and completion status
+
+### For Administrators
+
+1. **Question Analysis** - Review each question's performance
+2. **Manual Marking** - Grade descriptive answers
+3. **Performance Tracking** - Monitor participant progress
+4. **Data Export** - Generate reports and analytics
+
+---
+
+## 🛠 Tech Stack
+
+### Backend
+- **Laravel 10** - PHP framework for robust backend
+- **MySQL** - Relational database for data storage
+- **Inertia.js** - Modern monolith architecture
+
+### Frontend
+- **Vue.js 3** - Progressive JavaScript framework
+- **Bootstrap 5** - Responsive CSS framework
+- **Font Awesome** - Icon library
+- **SweetAlert2** - Beautiful alert dialogs
+
+### Development Tools
+- **Vite** - Fast build tool and dev server
+- **Composer** - PHP dependency manager
+- **NPM** - Node.js package manager
+
+---
+
+## 📱 Screenshots
+
+### Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Quiz Creation
+![Quiz Creation](docs/screenshots/quiz-creation.png)
+
+### Quiz Taking Interface
+![Quiz Taking](docs/screenshots/quiz-taking.png)
+
+### Question Analysis
+![Analytics](docs/screenshots/analytics.png)
+
+---
+
+## 🔧 Configuration
+
+### Anti-Cheat Settings
+The system includes comprehensive anti-cheat measures that can be configured:
+
+```javascript
+// Disable copy/paste operations
+// Disable developer tools
+// Disable right-click menu
+// Auto-submit on page leave
+```
+
+### Quiz Settings
+- **Time Limits** - Set duration in minutes
+- **Question Types** - Multiple choice, true/false, descriptive
+- **Scoring** - Automatic and manual marking options
+- **Access Control** - Public or restricted access
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 🆘 Support
+
+If you encounter any issues or have questions:
+
+1. Check the [Issues](https://github.com/yourusername/quizzy/issues) page
+2. Create a new issue with detailed information
+3. Contact support at support@quizzy.com
+
+---
+
+## 🎉 Acknowledgments
+
+- Laravel community for the amazing framework
+- Vue.js team for the reactive frontend framework
+- Bootstrap team for the responsive CSS framework
+- All contributors who helped make this project better
+
+---
+
+<p align="center">
+  Made with ❤️ by the Quizzy Team
+</p>
+
+<p align="center">
+  <a href="#top">⬆️ Back to Top</a>
+</p>
