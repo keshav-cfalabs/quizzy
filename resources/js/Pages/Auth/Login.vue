@@ -41,7 +41,6 @@ const submit = () => {
                             type="email"
                             class="form-control"
                             :class="{ 'is-invalid': form.errors.email }"
-                            required
                             autofocus
                         />
                         <div v-if="form.errors.email" class="invalid-feedback">
@@ -57,7 +56,6 @@ const submit = () => {
                             type="password"
                             class="form-control"
                             :class="{ 'is-invalid': form.errors.password }"
-                            required
                         />
                         <div v-if="form.errors.password" class="invalid-feedback">
                             {{ form.errors.password }}

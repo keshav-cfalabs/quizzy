@@ -54,7 +54,7 @@ const setCorrectAnswer = (index) => {
 const { showSuccess, showError } = useNotifications();
 
 const submit = () => {
-    form.put(`/admin/quizzes/${props.quiz.id}/questions/${props.question.id}`, {
+    form.put(`/quizzes/${props.quiz.id}/questions/${props.question.id}`, {
         onSuccess: () => {
             showSuccess('Question updated successfully!');
         },
@@ -91,7 +91,7 @@ const submit = () => {
                                 <h2 class="card-title mb-0">Edit Question</h2>
                                 <small class="text-muted">{{ quiz.title }}</small>
                             </div>
-                            <Link :href="`/admin/quizzes/${quiz.id}/questions`" class="btn btn-outline-secondary">
+                            <Link :href="`/quizzes/${quiz.id}/questions`" class="btn btn-outline-secondary">
                                 <i class="fas fa-arrow-left me-2"></i>Back to Questions
                             </Link>
                         </div>
@@ -159,7 +159,7 @@ const submit = () => {
                                 </div>
 
                                 <div class="d-flex justify-content-end">
-                                    <Link :href="`/admin/quizzes/${quiz.id}/questions`" class="btn btn-secondary me-2">Cancel</Link>
+                                    <Link :href="`/quizzes/${quiz.id}/questions`" class="btn btn-secondary me-2">Cancel</Link>
                                     <button type="submit" class="btn btn-primary" :disabled="form.processing">
                                         <span v-if="form.processing" class="spinner-border spinner-border-sm me-2"></span>
                                         Update Question

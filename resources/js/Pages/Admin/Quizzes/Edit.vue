@@ -16,7 +16,7 @@ const form = useForm({
 const { showSuccess, showError } = useNotifications();
 
 const submit = () => {
-    form.put(`/admin/quizzes/${props.quiz.id}`, {
+    form.put(`/quizzes/${props.quiz.id}`, {
         onSuccess: () => {
             showSuccess('Quiz updated successfully!');
         },
@@ -51,7 +51,7 @@ const submit = () => {
                         <div class="card-header bg-white d-flex justify-content-between align-items-center">
                             <h2 class="card-title mb-0">Edit Quiz</h2>
                             <div class="btn-group">
-                                <Link :href="`/admin/quizzes/${quiz.id}`" class="btn btn-secondary">
+                                <Link :href="`/quizzes/${quiz.id}`" class="btn btn-secondary">
                                     <i class="fas fa-arrow-left me-2"></i>Back
                                 </Link>
                                 <Link href="/admin/quizzes" class="btn btn-outline-secondary">
@@ -120,7 +120,7 @@ const submit = () => {
                                 </div>
 
                                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                                    <Link :href="`/admin/quizzes/${quiz.id}`" class="btn btn-secondary me-md-2">
+                                    <Link :href="`/quizzes/${quiz.id}`" class="btn btn-secondary me-md-2">
                                         Cancel
                                     </Link>
                                     <button

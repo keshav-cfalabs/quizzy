@@ -6,7 +6,7 @@ const form = useForm({
     title: '',
     description: '',
     duration: '',
-    is_active: true,
+    is_active: false    ,
 });
 
 const { showSuccess, showError } = useNotifications();

@@ -103,47 +103,12 @@ onMounted(() => {
                         </div>
                     </div>
 
-                    <!-- Answer Review -->
+                    <!-- Thank You Message -->
                     <div class="card shadow">
-                        <div class="card-header">
-                            <h5 class="mb-0">Answer Review</h5>
-                        </div>
-                        <div class="card-body">
-                            <div v-for="(answer, index) in result.answers" :key="answer.id" class="mb-4">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <h6>{{ index + 1 }}. {{ answer.question.question_text }}</h6>
-                                    <span :class="answer.is_correct ? 'badge bg-success' : 'badge bg-danger'">
-                                        {{ answer.is_correct ? 'Correct' : 'Incorrect' }}
-                                    </span>
-                                </div>
-
-                                <div
-                                    v-if="answer.question.type === 'multiple_choice' || answer.question.type === 'true_false'">
-                                    <div v-for="option in answer.question.options" :key="option.id" class="form-check">
-                                        <input type="radio" class="form-check-input"
-                                            :checked="answer.option_id === option.id" disabled>
-                                        <label class="form-check-label" :class="{
-                                            'text-success fw-bold': option.is_correct,
-                                            'text-danger': answer.option_id === option.id && !option.is_correct
-                                        }">
-                                            {{ option.option_text }}
-                                            <span v-if="option.is_correct" class="badge bg-success ms-2">Correct
-                                                Answer</span>
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <div v-else-if="answer.question.type === 'descriptive'">
-                                    <div class="card bg-light">
-                                        <div class="card-body">
-                                            <strong>Your Answer:</strong>
-                                            <p class="mb-0 mt-2">{{ answer.answer_text || 'No answer provided' }}</p>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <hr v-if="index < result.answers.length - 1">
-                            </div>
+                        <div class="card-body text-center py-4">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <h5>Thank you for completing the quiz!</h5>
+                            <p class="text-muted">Your responses have been recorded successfully.</p>
                         </div>
                     </div>
 

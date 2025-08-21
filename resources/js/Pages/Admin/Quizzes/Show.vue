@@ -23,7 +23,7 @@ const toggleQuizStatus = async () => {
         if (!result.isConfirmed) return;
     }
     
-    router.put(`/admin/quizzes/${props.quiz.id}`, {
+    router.put(`/quizzes/${props.quiz.id}`, {
         ...props.quiz,
         is_active: !props.quiz.is_active
     });
@@ -45,7 +45,7 @@ const deleteQuiz = async (quiz) => {
     );
     
     if (result.isConfirmed) {
-        router.delete(`/admin/quizzes/${quiz.id}`);
+        router.delete(`/quizzes/${quiz.id}`);
     }
 };
 
@@ -108,7 +108,7 @@ const getDuration = (startTime, endTime) => {
                                 <button @click="goBack" class="btn btn-secondary">
                                     <i class="fas fa-arrow-left me-2"></i>Back
                                 </button>
-                                <Link :href="`/admin/quizzes/${quiz.id}/edit`" class="btn btn-primary">
+                                <Link :href="`/quizzes/${quiz.id}/edit`" class="btn btn-primary">
                                     <i class="fas fa-edit me-2"></i>Edit
                                 </Link>
                                 <button @click="deleteQuiz(quiz)" class="btn btn-danger">
@@ -174,7 +174,7 @@ const getDuration = (startTime, endTime) => {
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <h5>Questions</h5>
                                     <div>
-                                        <Link v-if="!quiz.is_active" :href="`/admin/quizzes/${quiz.id}/questions`" class="btn btn-success btn-sm me-2">
+                                        <Link v-if="!quiz.is_active" :href="`/quizzes/${quiz.id}/questions`" class="btn btn-success btn-sm me-2">
                                             <i class="fas fa-cog me-2"></i>Manage Questions
                                         </Link>
                                         <button @click="toggleQuizStatus" :class="quiz.is_active ? 'btn btn-warning btn-sm' : 'btn btn-success btn-sm'">
@@ -252,7 +252,7 @@ const getDuration = (startTime, endTime) => {
                                     <h6 class="text-muted">No questions added yet</h6>
                                     <p class="text-muted">Add some questions to make this quiz interactive!</p>
                                     <div v-if="!quiz.is_active">
-                                        <Link :href="`/admin/quizzes/${quiz.id}/questions`" class="btn btn-primary">
+                                        <Link :href="`/quizzes/${quiz.id}/questions`" class="btn btn-primary">
                                             <i class="fas fa-plus me-2"></i>Add Your First Question
                                         </Link>
                                     </div>
@@ -321,7 +321,7 @@ const getDuration = (startTime, endTime) => {
                                                     <span v-else class="text-muted">-</span>
                                                 </td>
                                                 <td>
-                                                    <Link v-if="attempt.completed_at" :href="`/admin/quizzes/${quiz.id}/attempts/${attempt.id}`" class="btn btn-sm btn-outline-primary">
+                                                    <Link v-if="attempt.completed_at" :href="`/quizzes/${quiz.id}/attempts/${attempt.id}`" class="btn btn-sm btn-outline-primary">
                                                         <i class="fas fa-eye me-1"></i>View Details
                                                     </Link>
                                                     <span v-else class="text-muted">-</span>

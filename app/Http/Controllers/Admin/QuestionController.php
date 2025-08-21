@@ -13,6 +13,10 @@ class QuestionController extends Controller
 {
     public function index(Quiz $quiz)
     {
+        if ($quiz->user_id !== auth()->id()) {
+            abort(403);
+        }
+        
         $questions = $quiz->questions()->with('options')->orderBy('order')->get();
         
         return Inertia::render('Admin/Questions/Index', [
@@ -23,8 +27,12 @@ class QuestionController extends Controller
 
     public function create(Quiz $quiz)
     {
+        if ($quiz->user_id !== auth()->id()) {
+            abort(403);
+        }
+        
         if ($quiz->is_active) {
-            return redirect()->route('admin.quizzes.questions.index', $quiz)
+            return redirect()->route('quizzes.questions.index', $quiz)
                 ->with('error', 'Cannot add questions to an active quiz.');
         }
         
@@ -40,6 +48,10 @@ class QuestionController extends Controller
 
     public function store(Request $request, Quiz $quiz)
     {
+        if ($quiz->user_id !== auth()->id()) {
+            abort(403);
+        }
+        
         $rules = [
             'question_text' => ['required', 'string'],
             'type' => ['required', 'in:multiple_choice,true_false,descriptive'],
@@ -78,14 +90,18 @@ class QuestionController extends Controller
             }
         }
 
-        return redirect()->route('admin.quizzes.questions.index', $quiz)
+        return redirect()->route('quizzes.questions.index', $quiz)
             ->with('success', 'Question added successfully.');
     }
 
     public function edit(Quiz $quiz, Question $question)
     {
+        if ($quiz->user_id !== auth()->id()) {
+            abort(403);
+        }
+        
         if ($quiz->is_active) {
-            return redirect()->route('admin.quizzes.questions.index', $quiz)
+            return redirect()->route('quizzes.questions.index', $quiz)
                 ->with('error', 'Cannot edit questions of an active quiz.');
         }
         
@@ -104,6 +120,10 @@ class QuestionController extends Controller
 
     public function update(Request $request, Quiz $quiz, Question $question)
     {
+        if ($quiz->user_id !== auth()->id()) {
+            abort(403);
+        }
+        
         $rules = [
             'question_text' => ['required', 'string'],
             'type' => ['required', 'in:multiple_choice,true_false,descriptive'],
@@ -144,20 +164,24 @@ class QuestionController extends Controller
             $question->options()->delete();
         }
 
-        return redirect()->route('admin.quizzes.questions.index', $quiz)
+        return redirect()->route('quizzes.questions.index', $quiz)
             ->with('success', 'Question updated successfully.');
     }
 
     public function destroy(Quiz $quiz, Question $question)
     {
+        if ($quiz->user_id !== auth()->id()) {
+            abort(403);
+        }
+        
         if ($quiz->is_active) {
-            return redirect()->route('admin.quizzes.questions.index', $quiz)
+            return redirect()->route('quizzes.questions.index', $quiz)
                 ->with('error', 'Cannot delete questions from an active quiz.');
         }
         
         $question->delete();
         
-        return redirect()->route('admin.quizzes.questions.index', $quiz)
+        return redirect()->route('quizzes.questions.index', $quiz)
             ->with('success', 'Question deleted successfully.');
     }
 }
