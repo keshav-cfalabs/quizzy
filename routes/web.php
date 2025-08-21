@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\QuizController as AdminQuizController;
+use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Auth\LoginController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -32,6 +33,22 @@ Route::middleware('guest')->group(function () {
 // Protected admin routes
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('quizzes', AdminQuizController::class);
+    Route::resource('quizzes', AdminQuizController::class)->names([
+        'index' => 'admin.quizzes.index',
+        'create' => 'admin.quizzes.create',
+        'store' => 'admin.quizzes.store',
+        'show' => 'admin.quizzes.show',
+        'edit' => 'admin.quizzes.edit',
+        'update' => 'admin.quizzes.update',
+        'destroy' => 'admin.quizzes.destroy',
+    ]);
+    Route::resource('quizzes.questions', QuestionController::class)->names([
+        'index' => 'admin.quizzes.questions.index',
+        'create' => 'admin.quizzes.questions.create',
+        'store' => 'admin.quizzes.questions.store',
+        'edit' => 'admin.quizzes.questions.edit',
+        'update' => 'admin.quizzes.questions.update',
+        'destroy' => 'admin.quizzes.questions.destroy',
+    ]);
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });

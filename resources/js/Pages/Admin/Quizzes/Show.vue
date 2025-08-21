@@ -1,8 +1,16 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3';
+import { ref, computed } from 'vue';
 
-defineProps({
+const props = defineProps({
     quiz: Object,
+});
+
+const quizUrl = computed(() => {
+    if (typeof window !== 'undefined') {
+        return `${window.location.origin}/quiz/${props.quiz.id}`;
+    }
+    return '';
 });
 
 const deleteQuiz = (quiz) => {
@@ -10,10 +18,18 @@ const deleteQuiz = (quiz) => {
         router.delete(`/admin/quizzes/${quiz.id}`);
     }
 };
+
+const copyLink = () => {
+    if (quizUrl.value) {
+        navigator.clipboard.writeText(quizUrl.value).then(() => {
+            alert('Quiz link copied to clipboard!');
+        });
+    }
+};
 </script>
 
 <template>
-    <Head :title="`Quiz: ${quiz.title}`" />
+    <Head :title="quiz ? `Quiz: ${quiz.title}` : 'Quiz'" />
 
     <div class="min-vh-100 bg-light">
         <!-- Navigation -->
@@ -32,7 +48,10 @@ const deleteQuiz = (quiz) => {
         <div class="container mt-4">
             <div class="row">
                 <div class="col-12">
-                    <div class="card shadow">
+                    <div v-if="!quiz" class="text-center">
+                        <p>Loading...</p>
+                    </div>
+                    <div v-else class="card shadow">
                         <div class="card-header bg-white d-flex justify-content-between align-items-center">
                             <div>
                                 <h2 class="card-title mb-0">{{ quiz.title }}</h2>
@@ -58,6 +77,37 @@ const deleteQuiz = (quiz) => {
                                 <div class="col-md-8">
                                     <h5>Description</h5>
                                     <p>{{ quiz.description || 'No description provided' }}</p>
+                                    
+                                    <!-- Shareable Link -->
+                                    <div v-if="quiz.is_active" class="mt-4">
+                                        <h6><i class="fas fa-share-alt me-2"></i>Share Quiz Link</h6>
+                                        <div class="card border-primary">
+                                            <div class="card-body p-3">
+                                                <div class="input-group">
+                                                    <input 
+                                                        :value="quizUrl" 
+                                                        class="form-control form-control-lg" 
+                                                        readonly 
+                                                        ref="quizLink"
+                                                        style="font-family: monospace; font-size: 14px;"
+                                                    >
+                                                    <button @click="copyLink" class="btn btn-primary" type="button">
+                                                        <i class="fas fa-copy me-2"></i>Copy Link
+                                                    </button>
+                                                </div>
+                                                <small class="text-muted mt-2 d-block">
+                                                    <i class="fas fa-info-circle me-1"></i>
+                                                    Share this link with participants to let them take the quiz
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div v-else class="mt-4">
+                                        <div class="alert alert-warning">
+                                            <i class="fas fa-exclamation-triangle me-2"></i>
+                                            Quiz must be active to generate a shareable link
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="card bg-light">
@@ -78,9 +128,9 @@ const deleteQuiz = (quiz) => {
                             <div class="mb-4">
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <h5>Questions</h5>
-                                    <button class="btn btn-success btn-sm">
-                                        <i class="fas fa-plus me-2"></i>Add Question
-                                    </button>
+                                    <Link :href="`/admin/quizzes/${quiz.id}/questions`" class="btn btn-success btn-sm">
+                                        <i class="fas fa-cog me-2"></i>Manage Questions
+                                    </Link>
                                 </div>
 
                                 <div v-if="quiz.questions && quiz.questions.length" class="accordion" id="questionsAccordion">
@@ -150,9 +200,9 @@ const deleteQuiz = (quiz) => {
                                     </div>
                                     <h6 class="text-muted">No questions added yet</h6>
                                     <p class="text-muted">Add some questions to make this quiz interactive!</p>
-                                    <button class="btn btn-primary">
+                                    <Link :href="`/admin/quizzes/${quiz.id}/questions`" class="btn btn-primary">
                                         <i class="fas fa-plus me-2"></i>Add Your First Question
-                                    </button>
+                                    </Link>
                                 </div>
                             </div>
 

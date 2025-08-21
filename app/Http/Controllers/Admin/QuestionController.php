@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Quiz;
+use App\Models\Question;
+use App\Models\Option;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class QuestionController extends Controller
+{
+    public function index(Quiz $quiz)
+    {
+        $questions = $quiz->questions()->with('options')->orderBy('order')->get();
+        
+        return Inertia::render('Admin/Questions/Index', [
+            'quiz' => $quiz,
+            'questions' => $questions,
+        ]);
+    }
+
+    public function create(Quiz $quiz)
+    {
+        return Inertia::render('Admin/Questions/Create', [
+            'quiz' => $quiz,
+            'questionTypes' => [
+                'multiple_choice' => 'Multiple Choice',
+                'true_false' => 'True/False',
+                'descriptive' => 'Descriptive',
+            ],
+        ]);
+    }
+
+    public function store(Request $request, Quiz $quiz)
+    {
+        $rules = [
+            'question_text' => ['required', 'string'],
+            'type' => ['required', 'in:multiple_choice,true_false,descriptive'],
+            'marks' => ['required', 'integer', 'min:1'],
+        ];
+
+        if (in_array($request->type, ['multiple_choice', 'true_false'])) {
+            $rules['options'] = ['required', 'array', 'min:2'];
+            $rules['options.*.text'] = ['required', 'string'];
+            $rules['options.*.is_correct'] = ['required', 'boolean'];
+        }
+
+        $request->validate($rules);
+
+        $question = $quiz->questions()->create([
+            'question_text' => $request->question_text,
+            'type' => $request->type,
+            'marks' => $request->marks,
+            'order' => $quiz->questions()->count() + 1,
+        ]);
+
+        if (in_array($request->type, ['multiple_choice', 'true_false'])) {
+            foreach ($request->options as $optionData) {
+                $question->options()->create([
+                    'option_text' => $optionData['text'],
+                    'is_correct' => $optionData['is_correct'],
+                ]);
+            }
+        }
+
+        return redirect()->route('admin.quizzes.questions.index', $quiz)
+            ->with('success', 'Question added successfully.');
+    }
+
+    public function edit(Quiz $quiz, Question $question)
+    {
+        $question->load('options');
+        
+        return Inertia::render('Admin/Questions/Edit', [
+            'quiz' => $quiz,
+            'question' => $question,
+            'questionTypes' => [
+                'multiple_choice' => 'Multiple Choice',
+                'true_false' => 'True/False',
+                'descriptive' => 'Descriptive',
+            ],
+        ]);
+    }
+
+    public function update(Request $request, Quiz $quiz, Question $question)
+    {
+        $rules = [
+            'question_text' => ['required', 'string'],
+            'type' => ['required', 'in:multiple_choice,true_false,descriptive'],
+            'marks' => ['required', 'integer', 'min:1'],
+        ];
+
+        if (in_array($request->type, ['multiple_choice', 'true_false'])) {
+            $rules['options'] = ['required', 'array', 'min:2'];
+            $rules['options.*.text'] = ['required', 'string'];
+            $rules['options.*.is_correct'] = ['required', 'boolean'];
+        }
+
+        $request->validate($rules);
+
+        $question->update([
+            'question_text' => $request->question_text,
+            'type' => $request->type,
+            'marks' => $request->marks,
+        ]);
+
+        if (in_array($request->type, ['multiple_choice', 'true_false'])) {
+            $question->options()->delete();
+            foreach ($request->options as $optionData) {
+                $question->options()->create([
+                    'option_text' => $optionData['text'],
+                    'is_correct' => $optionData['is_correct'],
+                ]);
+            }
+        } else {
+            $question->options()->delete();
+        }
+
+        return redirect()->route('admin.quizzes.questions.index', $quiz)
+            ->with('success', 'Question updated successfully.');
+    }
+
+    public function destroy(Quiz $quiz, Question $question)
+    {
+        $question->delete();
+        
+        return redirect()->route('admin.quizzes.questions.index', $quiz)
+            ->with('success', 'Question deleted successfully.');
+    }
+}

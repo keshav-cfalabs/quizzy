@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\QuizAnswer;
+use App\Models\Guest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -32,27 +33,89 @@ class QuizController extends Controller
         return response()->json($quiz);
     }
 
+    public function status(Request $request, Quiz $quiz)
+    {
+        if (!$quiz->is_active) {
+            return response()->json(['message' => 'Quiz not available'], 404);
+        }
+
+        $guestSessionId = $request->session()->getId();
+        
+        if (!$guestSessionId) {
+            return response()->json(['status' => 'not_started']);
+        }
+
+        $attempt = QuizAttempt::where('guest_session_id', $guestSessionId)
+            ->where('quiz_id', $quiz->id)
+            ->first();
+
+        if (!$attempt) {
+            return response()->json(['status' => 'not_started']);
+        }
+
+        if ($attempt->completed_at) {
+            return response()->json([
+                'status' => 'completed',
+                'result_url' => route('quiz.result', [
+                    'quiz' => $quiz->id,
+                    'guest' => $guestSessionId
+                ])
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'in_progress',
+            'attempt_id' => $attempt->id,
+            'started_at' => $attempt->started_at,
+            'answered_questions' => $attempt->answers()->count()
+        ]);
+    }
+
     public function start(Request $request, Quiz $quiz)
     {
         if (!$quiz->is_active) {
             return response()->json(['message' => 'Quiz not available'], 404);
         }
 
+        $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'regex:/^[a-zA-Z0-9._%+-]+@cfalabs\.com$/'],
+        ]);
+
         $guestSessionId = $request->session()->getId() ?: Str::uuid()->toString();
         
         // Check if there's already an active attempt
         $existingAttempt = QuizAttempt::where('guest_session_id', $guestSessionId)
             ->where('quiz_id', $quiz->id)
-            ->whereNull('completed_at')
             ->first();
 
         if ($existingAttempt) {
+            if ($existingAttempt->completed_at) {
+                return response()->json([
+                    'completed' => true,
+                    'result_url' => route('quiz.result', [
+                        'quiz' => $quiz->id,
+                        'guest' => $guestSessionId
+                    ]),
+                    'message' => 'Quiz already completed. View your results.',
+                ]);
+            }
+            
             return response()->json([
                 'attempt_id' => $existingAttempt->id,
                 'guest_session_id' => $guestSessionId,
                 'message' => 'Resuming existing attempt',
             ]);
         }
+
+        // Create or update guest record
+        Guest::updateOrCreate(
+            ['session_id' => $guestSessionId],
+            [
+                'name' => $request->name,
+                'email' => $request->email,
+            ]
+        );
 
         $attempt = QuizAttempt::create([
             'guest_session_id' => $guestSessionId,
@@ -65,6 +128,8 @@ class QuizController extends Controller
         return response()->json([
             'attempt_id' => $attempt->id,
             'guest_session_id' => $guestSessionId,
+            'started_at' => $attempt->started_at,
+            'duration' => $quiz->duration,
             'message' => 'Quiz attempt started',
         ]);
     }
@@ -114,6 +179,15 @@ class QuizController extends Controller
             return response()->json(['message' => 'Quiz already completed'], 422);
         }
 
+        // Check if quiz time has expired
+        if ($quiz->duration) {
+            $timeLimit = $attempt->started_at->addMinutes($quiz->duration);
+            if (now()->gt($timeLimit)) {
+                // Auto-submit if time expired
+                $this->autoSubmitExpiredQuiz($attempt);
+            }
+        }
+
         // Calculate final score
         $correctAnswers = $attempt->answers->where('is_correct', true)->count();
         $attemptedQuestions = $attempt->answers->count();
@@ -153,8 +227,11 @@ class QuizController extends Controller
             ->with(['quiz', 'answers.question', 'answers.option'])
             ->firstOrFail();
 
+        $guest = Guest::where('session_id', $guestId)->first();
+
         return response()->json([
             'quiz' => $attempt->quiz,
+            'guest' => $guest,
             'result' => [
                 'total_questions' => $attempt->total_questions,
                 'attempted_questions' => $attempt->attempted_questions,
@@ -178,5 +255,25 @@ class QuizController extends Controller
         // For descriptive questions, we'll mark as correct by default
         // In a real app, this would need manual review
         return false;
+    }
+
+    private function autoSubmitExpiredQuiz(QuizAttempt $attempt)
+    {
+        if ($attempt->completed_at) {
+            return;
+        }
+
+        $correctAnswers = $attempt->answers->where('is_correct', true)->count();
+        $attemptedQuestions = $attempt->answers->count();
+        $score = $attempt->answers->where('is_correct', true)->sum(function ($answer) {
+            return $answer->question->marks ?? 1;
+        });
+
+        $attempt->update([
+            'completed_at' => now(),
+            'attempted_questions' => $attemptedQuestions,
+            'correct_answers' => $correctAnswers,
+            'score' => $score,
+        ]);
     }
 }
