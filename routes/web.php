@@ -50,5 +50,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
         'update' => 'admin.quizzes.questions.update',
         'destroy' => 'admin.quizzes.questions.destroy',
     ]);
+    Route::get('quizzes/{quiz}/attempts/{attempt}', [AdminQuizController::class, 'showAttempt'])->name('admin.quizzes.attempts.show');
+    Route::post('quizzes/{quiz}/attempts/{attempt}/mark', [AdminQuizController::class, 'markAnswer'])->name('admin.quizzes.attempts.mark');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });

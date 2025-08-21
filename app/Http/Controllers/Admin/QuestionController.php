@@ -23,6 +23,11 @@ class QuestionController extends Controller
 
     public function create(Quiz $quiz)
     {
+        if ($quiz->is_active) {
+            return redirect()->route('admin.quizzes.questions.index', $quiz)
+                ->with('error', 'Cannot add questions to an active quiz.');
+        }
+        
         return Inertia::render('Admin/Questions/Create', [
             'quiz' => $quiz,
             'questionTypes' => [
@@ -49,6 +54,14 @@ class QuestionController extends Controller
 
         $request->validate($rules);
 
+        // Additional validation for correct answer selection
+        if (in_array($request->type, ['multiple_choice', 'true_false'])) {
+            $hasCorrectAnswer = collect($request->options)->contains('is_correct', true);
+            if (!$hasCorrectAnswer) {
+                return back()->withErrors(['options' => 'Please select at least one correct answer.']);
+            }
+        }
+
         $question = $quiz->questions()->create([
             'question_text' => $request->question_text,
             'type' => $request->type,
@@ -71,6 +84,11 @@ class QuestionController extends Controller
 
     public function edit(Quiz $quiz, Question $question)
     {
+        if ($quiz->is_active) {
+            return redirect()->route('admin.quizzes.questions.index', $quiz)
+                ->with('error', 'Cannot edit questions of an active quiz.');
+        }
+        
         $question->load('options');
         
         return Inertia::render('Admin/Questions/Edit', [
@@ -100,6 +118,14 @@ class QuestionController extends Controller
 
         $request->validate($rules);
 
+        // Additional validation for correct answer selection
+        if (in_array($request->type, ['multiple_choice', 'true_false'])) {
+            $hasCorrectAnswer = collect($request->options)->contains('is_correct', true);
+            if (!$hasCorrectAnswer) {
+                return back()->withErrors(['options' => 'Please select at least one correct answer.']);
+            }
+        }
+
         $question->update([
             'question_text' => $request->question_text,
             'type' => $request->type,
@@ -124,6 +150,11 @@ class QuestionController extends Controller
 
     public function destroy(Quiz $quiz, Question $question)
     {
+        if ($quiz->is_active) {
+            return redirect()->route('admin.quizzes.questions.index', $quiz)
+                ->with('error', 'Cannot delete questions from an active quiz.');
+        }
+        
         $question->delete();
         
         return redirect()->route('admin.quizzes.questions.index', $quiz)

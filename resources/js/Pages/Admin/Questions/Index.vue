@@ -52,9 +52,12 @@ const getTypeLabel = (type) => {
                                 <Link :href="`/admin/quizzes/${quiz.id}`" class="btn btn-outline-secondary me-2">
                                     <i class="fas fa-arrow-left me-2"></i>Back to Quiz
                                 </Link>
-                                <Link :href="`/admin/quizzes/${quiz.id}/questions/create`" class="btn btn-primary">
+                                <Link v-if="!quiz.is_active" :href="`/admin/quizzes/${quiz.id}/questions/create`" class="btn btn-primary">
                                     <i class="fas fa-plus me-2"></i>Add Question
                                 </Link>
+                                <span v-else class="badge bg-warning">
+                                    <i class="fas fa-lock me-1"></i>Quiz Active - Questions Locked
+                                </span>
                             </div>
                         </div>
                         <div class="card-body">
@@ -78,7 +81,7 @@ const getTypeLabel = (type) => {
                                                     </ul>
                                                 </div>
                                             </div>
-                                            <div class="btn-group btn-group-sm">
+                                            <div v-if="!quiz.is_active" class="btn-group btn-group-sm">
                                                 <Link :href="`/admin/quizzes/${quiz.id}/questions/${question.id}/edit`" class="btn btn-outline-secondary">
                                                     <i class="fas fa-edit"></i>
                                                 </Link>
@@ -86,15 +89,22 @@ const getTypeLabel = (type) => {
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                             </div>
+                                            <div v-else class="text-muted">
+                                                <i class="fas fa-lock"></i> Locked
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div v-else class="text-center py-4">
                                 <p class="text-muted">No questions added yet.</p>
-                                <Link :href="`/admin/quizzes/${quiz.id}/questions/create`" class="btn btn-primary">
+                                <Link v-if="!quiz.is_active" :href="`/admin/quizzes/${quiz.id}/questions/create`" class="btn btn-primary">
                                     Add Your First Question
                                 </Link>
+                                <div v-else class="alert alert-warning">
+                                    <i class="fas fa-lock me-2"></i>
+                                    Quiz is active. Questions cannot be added or modified.
+                                </div>
                             </div>
                         </div>
                     </div>

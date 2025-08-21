@@ -6,6 +6,21 @@ const props = defineProps({
     quiz: Object,
 });
 
+const toggleQuizStatus = () => {
+    if (!props.quiz.is_active) {
+        // Activating quiz - show confirmation
+        const confirmed = confirm(
+            'Once you activate this quiz, participants can start taking it and you will not be able to modify the questions. Are you sure you want to continue?'
+        );
+        if (!confirmed) return;
+    }
+    
+    router.put(`/admin/quizzes/${props.quiz.id}`, {
+        ...props.quiz,
+        is_active: !props.quiz.is_active
+    });
+};
+
 const quizUrl = computed(() => {
     if (typeof window !== 'undefined') {
         return `${window.location.origin}/quiz/${props.quiz.id}`;
@@ -25,6 +40,19 @@ const copyLink = () => {
             alert('Quiz link copied to clipboard!');
         });
     }
+};
+
+const getPercentage = (attempt) => {
+    if (!attempt.total_marks || attempt.total_marks === 0) return 0;
+    return Math.round((attempt.score / attempt.total_marks) * 100);
+};
+
+const getDuration = (startTime, endTime) => {
+    const start = new Date(startTime);
+    const end = new Date(endTime);
+    const diffMs = end - start;
+    const diffMins = Math.round(diffMs / 60000);
+    return `${diffMins} min`;
 };
 </script>
 
@@ -128,9 +156,15 @@ const copyLink = () => {
                             <div class="mb-4">
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <h5>Questions</h5>
-                                    <Link :href="`/admin/quizzes/${quiz.id}/questions`" class="btn btn-success btn-sm">
-                                        <i class="fas fa-cog me-2"></i>Manage Questions
-                                    </Link>
+                                    <div>
+                                        <Link v-if="!quiz.is_active" :href="`/admin/quizzes/${quiz.id}/questions`" class="btn btn-success btn-sm me-2">
+                                            <i class="fas fa-cog me-2"></i>Manage Questions
+                                        </Link>
+                                        <button @click="toggleQuizStatus" :class="quiz.is_active ? 'btn btn-warning btn-sm' : 'btn btn-success btn-sm'">
+                                            <i :class="quiz.is_active ? 'fas fa-pause me-2' : 'fas fa-play me-2'"></i>
+                                            {{ quiz.is_active ? 'Deactivate' : 'Activate' }} Quiz
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div v-if="quiz.questions && quiz.questions.length" class="accordion" id="questionsAccordion">
@@ -200,34 +234,91 @@ const copyLink = () => {
                                     </div>
                                     <h6 class="text-muted">No questions added yet</h6>
                                     <p class="text-muted">Add some questions to make this quiz interactive!</p>
-                                    <Link :href="`/admin/quizzes/${quiz.id}/questions`" class="btn btn-primary">
-                                        <i class="fas fa-plus me-2"></i>Add Your First Question
-                                    </Link>
+                                    <div v-if="!quiz.is_active">
+                                        <Link :href="`/admin/quizzes/${quiz.id}/questions`" class="btn btn-primary">
+                                            <i class="fas fa-plus me-2"></i>Add Your First Question
+                                        </Link>
+                                    </div>
+                                    <div v-else class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Quiz is active. Questions cannot be modified while quiz is available to participants.
+                                    </div>
                                 </div>
                             </div>
 
-                            <!-- Recent Attempts -->
-                            <div v-if="quiz.attempts && quiz.attempts.length">
-                                <h5>Recent Attempts</h5>
-                                <div class="table-responsive">
-                                    <table class="table table-sm">
-                                        <thead>
+                            <!-- Quiz Attempts -->
+                            <div class="mb-4">
+                                <h5>Quiz Attempts</h5>
+                                <div v-if="quiz.attempts && quiz.attempts.length" class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead class="table-dark">
                                             <tr>
-                                                <th>Date</th>
+                                                <th>Participant</th>
+                                                <th>Email</th>
                                                 <th>Score</th>
-                                                <th>Correct Answers</th>
-                                                <th>Completion Time</th>
+                                                <th>Percentage</th>
+                                                <th>Correct/Total</th>
+                                                <th>Attempted</th>
+                                                <th>Duration</th>
+                                                <th>Status</th>
+                                                <th>Completed At</th>
+                                                <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="attempt in quiz.attempts.slice(0, 5)" :key="attempt.id">
-                                                <td>{{ new Date(attempt.completed_at).toLocaleDateString() }}</td>
-                                                <td>{{ attempt.score }}/{{ attempt.total_marks }}</td>
-                                                <td>{{ attempt.correct_answers }}/{{ attempt.total_questions }}</td>
-                                                <td>{{ Math.round((new Date(attempt.completed_at) - new Date(attempt.started_at)) / 60000) }} min</td>
+                                            <tr v-for="attempt in quiz.attempts" :key="attempt.id">
+                                                <td>
+                                                    <strong>{{ attempt.guest?.name || 'Unknown' }}</strong>
+                                                </td>
+                                                <td>
+                                                    <small class="text-muted">{{ attempt.guest?.email || 'N/A' }}</small>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-primary">{{ attempt.score || 0 }}/{{ attempt.total_marks }}</span>
+                                                </td>
+                                                <td>
+                                                    <span :class="{
+                                                        'badge bg-success': getPercentage(attempt) >= 80,
+                                                        'badge bg-warning': getPercentage(attempt) >= 60 && getPercentage(attempt) < 80,
+                                                        'badge bg-danger': getPercentage(attempt) < 60
+                                                    }">
+                                                        {{ getPercentage(attempt) }}%
+                                                    </span>
+                                                </td>
+                                                <td>{{ attempt.correct_answers || 0 }}/{{ attempt.total_questions }}</td>
+                                                <td>{{ attempt.attempted_questions || 0 }}/{{ attempt.total_questions }}</td>
+                                                <td>
+                                                    <span v-if="attempt.completed_at && attempt.started_at">
+                                                        {{ getDuration(attempt.started_at, attempt.completed_at) }}
+                                                    </span>
+                                                    <span v-else class="text-muted">-</span>
+                                                </td>
+                                                <td>
+                                                    <span v-if="attempt.completed_at" class="badge bg-success">Completed</span>
+                                                    <span v-else class="badge bg-warning">In Progress</span>
+                                                </td>
+                                                <td>
+                                                    <span v-if="attempt.completed_at">
+                                                        {{ new Date(attempt.completed_at).toLocaleString() }}
+                                                    </span>
+                                                    <span v-else class="text-muted">-</span>
+                                                </td>
+                                                <td>
+                                                    <Link v-if="attempt.completed_at" :href="`/admin/quizzes/${quiz.id}/attempts/${attempt.id}`" class="btn btn-sm btn-outline-primary">
+                                                        <i class="fas fa-eye me-1"></i>View Details
+                                                    </Link>
+                                                    <span v-else class="text-muted">-</span>
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>
+                                </div>
+                                <div v-else class="text-center py-4">
+                                    <div class="mb-3">
+                                        <i class="fas fa-users fa-3x text-muted"></i>
+                                    </div>
+                                    <h6 class="text-muted">No attempts yet</h6>
+                                    <p class="text-muted">Share the quiz link to get participants!</p>
                                 </div>
                             </div>
                         </div>

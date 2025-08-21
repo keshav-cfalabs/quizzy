@@ -13,6 +13,7 @@ class QuizAnswer extends Model
         'option_id',
         'answer_text',
         'is_correct',
+        'awarded_marks',
     ];
 
     protected function casts(): array
