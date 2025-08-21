@@ -1,5 +1,6 @@
 <script setup>
 import { Head, Link, useForm, router } from '@inertiajs/vue3';
+import { useNotifications } from '../../../composables/useNotifications';
 
 const props = defineProps({
     quiz: Object,
@@ -12,8 +13,17 @@ const form = useForm({
     is_active: props.quiz.is_active,
 });
 
+const { showSuccess, showError } = useNotifications();
+
 const submit = () => {
-    form.put(`/admin/quizzes/${props.quiz.id}`);
+    form.put(`/admin/quizzes/${props.quiz.id}`, {
+        onSuccess: () => {
+            showSuccess('Quiz updated successfully!');
+        },
+        onError: () => {
+            showError('Failed to update quiz. Please check the form and try again.');
+        }
+    });
 };
 </script>
 

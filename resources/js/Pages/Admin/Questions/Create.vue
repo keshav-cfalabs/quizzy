@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
+import { useNotifications } from '../../../composables/useNotifications';
 
 const props = defineProps({
     quiz: Object,
@@ -49,8 +50,17 @@ const setCorrectAnswer = (index) => {
     });
 };
 
+const { showSuccess, showError } = useNotifications();
+
 const submit = () => {
-    form.post(`/admin/quizzes/${props.quiz.id}/questions`);
+    form.post(`/admin/quizzes/${props.quiz.id}/questions`, {
+        onSuccess: () => {
+            showSuccess('Question added successfully!');
+        },
+        onError: () => {
+            showError('Failed to add question. Please check the form and try again.');
+        }
+    });
 };
 </script>
 
@@ -88,27 +98,27 @@ const submit = () => {
                             <form @submit.prevent="submit">
                                 <div class="mb-3">
                                     <label class="form-label">Question Text</label>
-                                    <textarea v-model="form.question_text" class="form-control" rows="3" required></textarea>
-                                    <div v-if="form.errors.question_text" class="text-danger">{{ form.errors.question_text }}</div>
+                                    <textarea v-model="form.question_text" :class="['form-control', { 'is-invalid': form.errors.question_text }]" rows="3" required></textarea>
+                                    <div v-if="form.errors.question_text" class="invalid-feedback d-block">{{ form.errors.question_text }}</div>
                                 </div>
 
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <label class="form-label">Question Type</label>
-                                            <select v-model="form.type" class="form-select" required>
+                                            <select v-model="form.type" :class="['form-select', { 'is-invalid': form.errors.type }]" required>
                                                 <option v-for="(label, value) in questionTypes" :key="value" :value="value">
                                                     {{ label }}
                                                 </option>
                                             </select>
-                                            <div v-if="form.errors.type" class="text-danger">{{ form.errors.type }}</div>
+                                            <div v-if="form.errors.type" class="invalid-feedback d-block">{{ form.errors.type }}</div>
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <label class="form-label">Marks</label>
-                                            <input v-model.number="form.marks" type="number" class="form-control" min="1" required>
-                                            <div v-if="form.errors.marks" class="text-danger">{{ form.errors.marks }}</div>
+                                            <input v-model.number="form.marks" type="number" :class="['form-control', { 'is-invalid': form.errors.marks }]" min="1" required>
+                                            <div v-if="form.errors.marks" class="invalid-feedback d-block">{{ form.errors.marks }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -137,7 +147,7 @@ const submit = () => {
                                     <button v-if="form.type === 'multiple_choice'" @click="addOption" type="button" class="btn btn-outline-primary btn-sm">
                                         <i class="fas fa-plus me-2"></i>Add Option
                                     </button>
-                                    <div v-if="form.errors.options" class="text-danger">{{ form.errors.options }}</div>
+                                    <div v-if="form.errors.options" class="invalid-feedback d-block">{{ form.errors.options }}</div>
                                 </div>
 
                                 <!-- Descriptive Question Field -->

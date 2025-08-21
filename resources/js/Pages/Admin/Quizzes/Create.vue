@@ -1,5 +1,6 @@
 <script setup>
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm, router } from '@inertiajs/vue3';
+import { useNotifications } from '../../../composables/useNotifications';
 
 const form = useForm({
     title: '',
@@ -8,8 +9,17 @@ const form = useForm({
     is_active: true,
 });
 
+const { showSuccess, showError } = useNotifications();
+
 const submit = () => {
-    form.post('/admin/quizzes');
+    form.post('/admin/quizzes', {
+        onSuccess: () => {
+            showSuccess('Quiz created successfully!');
+        },
+        onError: () => {
+            showError('Failed to create quiz. Please check the form and try again.');
+        }
+    });
 };
 </script>
 

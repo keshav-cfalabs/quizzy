@@ -1,13 +1,25 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3';
+import { useNotifications } from '../../../composables/useNotifications';
+import { useNavigation } from '../../../composables/useNavigation';
 
 defineProps({
     quiz: Object,
     questions: Array,
 });
 
-const deleteQuestion = (question) => {
-    if (confirm(`Are you sure you want to delete this question?`)) {
+const { showConfirm } = useNotifications();
+const { goBack } = useNavigation();
+
+const deleteQuestion = async (question) => {
+    const result = await showConfirm(
+        'Delete Question',
+        'Are you sure you want to delete this question? This action cannot be undone.',
+        'Yes, delete it!',
+        'Cancel'
+    );
+    
+    if (result.isConfirmed) {
         router.delete(`/admin/quizzes/${question.quiz_id}/questions/${question.id}`);
     }
 };
@@ -49,9 +61,9 @@ const getTypeLabel = (type) => {
                                 <small class="text-muted">{{ quiz.title }}</small>
                             </div>
                             <div>
-                                <Link :href="`/admin/quizzes/${quiz.id}`" class="btn btn-outline-secondary me-2">
+                                <button @click="goBack" class="btn btn-outline-secondary me-2">
                                     <i class="fas fa-arrow-left me-2"></i>Back to Quiz
-                                </Link>
+                                </button>
                                 <Link v-if="!quiz.is_active" :href="`/admin/quizzes/${quiz.id}/questions/create`" class="btn btn-primary">
                                     <i class="fas fa-plus me-2"></i>Add Question
                                 </Link>

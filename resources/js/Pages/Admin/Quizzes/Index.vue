@@ -1,12 +1,22 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3';
+import { useNotifications } from '../../../composables/useNotifications';
 
 defineProps({
     quizzes: Object,
 });
 
-const deleteQuiz = (quiz) => {
-    if (confirm(`Are you sure you want to delete "${quiz.title}"?`)) {
+const { showConfirm } = useNotifications();
+
+const deleteQuiz = async (quiz) => {
+    const result = await showConfirm(
+        'Delete Quiz',
+        `Are you sure you want to delete "${quiz.title}"? This action cannot be undone.`,
+        'Yes, delete it!',
+        'Cancel'
+    );
+    
+    if (result.isConfirmed) {
         router.delete(`/admin/quizzes/${quiz.id}`);
     }
 };

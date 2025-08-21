@@ -2,6 +2,7 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import axios from 'axios';
+import { useNotifications } from '../../composables/useNotifications';
 
 const props = defineProps({
     quizId: [String, Number],
@@ -21,6 +22,8 @@ const registrationForm = useForm({
     name: '',
     email: '',
 });
+
+const { showError, showSuccess, handleFormError } = useNotifications();
 
 const timeFormatted = computed(() => {
     const minutes = Math.floor(timeLeft.value / 60);
@@ -44,7 +47,7 @@ const loadQuiz = async () => {
             startTimer();
         }
     } catch (error) {
-        console.error('Error loading quiz:', error);
+        showError('Failed to load quiz. Please refresh the page and try again.');
     }
 };
 
@@ -68,6 +71,8 @@ const startQuiz = async () => {
     } catch (error) {
         if (error.response?.data?.errors) {
             registrationForm.setError(error.response.data.errors);
+        } else {
+            handleFormError(error);
         }
     }
 };
@@ -109,7 +114,7 @@ const saveAnswer = async (questionId, optionId = null, answerText = null) => {
         
         answers.value[questionId] = { optionId, answerText };
     } catch (error) {
-        console.error('Error saving answer:', error);
+        showError('Failed to save answer. Please try again.');
     }
 };
 
@@ -133,7 +138,7 @@ const submitQuiz = async () => {
         
         window.location.href = response.data.result_url;
     } catch (error) {
-        console.error('Error submitting quiz:', error);
+        showError('Failed to submit quiz. Please try again.');
     }
 };
 
@@ -166,14 +171,14 @@ onUnmounted(() => {
                             <form @submit.prevent="startQuiz">
                                 <div class="mb-3">
                                     <label class="form-label">Full Name</label>
-                                    <input v-model="registrationForm.name" type="text" class="form-control" required>
-                                    <div v-if="registrationForm.errors.name" class="text-danger">{{ registrationForm.errors.name }}</div>
+                                    <input v-model="registrationForm.name" type="text" :class="['form-control', { 'is-invalid': registrationForm.errors.name }]" required>
+                                    <div v-if="registrationForm.errors.name" class="invalid-feedback d-block">{{ registrationForm.errors.name }}</div>
                                 </div>
                                 
                                 <div class="mb-3">
                                     <label class="form-label">Email (must be @cfalabs.com)</label>
-                                    <input v-model="registrationForm.email" type="email" class="form-control" required>
-                                    <div v-if="registrationForm.errors.email" class="text-danger">{{ registrationForm.errors.email }}</div>
+                                    <input v-model="registrationForm.email" type="email" :class="['form-control', { 'is-invalid': registrationForm.errors.email }]" required>
+                                    <div v-if="registrationForm.errors.email" class="invalid-feedback d-block">{{ registrationForm.errors.email }}</div>
                                 </div>
                                 
                                 <div v-if="quiz" class="alert alert-info">

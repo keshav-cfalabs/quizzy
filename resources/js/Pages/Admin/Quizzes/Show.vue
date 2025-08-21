@@ -1,18 +1,26 @@
 <script setup>
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, computed } from 'vue';
+import { useNotifications } from '../../../composables/useNotifications';
+import { useNavigation } from '../../../composables/useNavigation';
 
 const props = defineProps({
     quiz: Object,
 });
 
-const toggleQuizStatus = () => {
+const { showConfirm, showSuccess, showError } = useNotifications();
+const { goBack } = useNavigation();
+
+const toggleQuizStatus = async () => {
     if (!props.quiz.is_active) {
-        // Activating quiz - show confirmation
-        const confirmed = confirm(
-            'Once you activate this quiz, participants can start taking it and you will not be able to modify the questions. Are you sure you want to continue?'
+        const result = await showConfirm(
+            'Activate Quiz',
+            'Once you activate this quiz, participants can start taking it and you will not be able to modify the questions. Are you sure you want to continue?',
+            'Yes, activate it!',
+            'Cancel'
         );
-        if (!confirmed) return;
+        
+        if (!result.isConfirmed) return;
     }
     
     router.put(`/admin/quizzes/${props.quiz.id}`, {
@@ -28,8 +36,15 @@ const quizUrl = computed(() => {
     return '';
 });
 
-const deleteQuiz = (quiz) => {
-    if (confirm(`Are you sure you want to delete "${quiz.title}"?`)) {
+const deleteQuiz = async (quiz) => {
+    const result = await showConfirm(
+        'Delete Quiz',
+        `Are you sure you want to delete "${quiz.title}"? This action cannot be undone.`,
+        'Yes, delete it!',
+        'Cancel'
+    );
+    
+    if (result.isConfirmed) {
         router.delete(`/admin/quizzes/${quiz.id}`);
     }
 };
@@ -37,7 +52,9 @@ const deleteQuiz = (quiz) => {
 const copyLink = () => {
     if (quizUrl.value) {
         navigator.clipboard.writeText(quizUrl.value).then(() => {
-            alert('Quiz link copied to clipboard!');
+            showSuccess('Quiz link copied to clipboard!');
+        }).catch(() => {
+            showError('Failed to copy link to clipboard');
         });
     }
 };
@@ -88,9 +105,9 @@ const getDuration = (startTime, endTime) => {
                                 </span>
                             </div>
                             <div class="btn-group">
-                                <Link href="/admin/quizzes" class="btn btn-secondary">
+                                <button @click="goBack" class="btn btn-secondary">
                                     <i class="fas fa-arrow-left me-2"></i>Back
-                                </Link>
+                                </button>
                                 <Link :href="`/admin/quizzes/${quiz.id}/edit`" class="btn btn-primary">
                                     <i class="fas fa-edit me-2"></i>Edit
                                 </Link>

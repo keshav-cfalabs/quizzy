@@ -2,11 +2,16 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import axios from 'axios';
+import { useNotifications } from '../../../composables/useNotifications';
+import { useNavigation } from '../../../composables/useNavigation';
 
 const props = defineProps({
     quiz: Object,
     attempt: Object,
 });
+
+const { showSuccess, showError } = useNotifications();
+const { goBack } = useNavigation();
 
 const percentage = computed(() => {
     if (!props.attempt.total_marks || props.attempt.total_marks === 0) return 0;
@@ -34,12 +39,12 @@ const updateMarks = async (answer) => {
     const maxMarks = answer.question.marks;
     
     if (marks < 0) {
-        alert('Marks cannot be negative.');
+        showError('Marks cannot be negative.');
         return;
     }
     
     if (marks > maxMarks) {
-        alert(`Marks cannot exceed ${maxMarks} for this question.`);
+        showError(`Marks cannot exceed ${maxMarks} for this question.`);
         answer.awarded_marks = maxMarks;
         return;
     }
@@ -50,15 +55,16 @@ const updateMarks = async (answer) => {
             awarded_marks: marks
         });
         
+        showSuccess('Marks updated successfully!');
         // Refresh the page to update totals
         router.reload();
     } catch (error) {
         console.error('Error updating marks:', error);
         
         if (error.response?.data?.errors?.awarded_marks) {
-            alert(error.response.data.errors.awarded_marks[0]);
+            showError(error.response.data.errors.awarded_marks[0]);
         } else {
-            alert('Error updating marks. Please try again.');
+            showError('Error updating marks. Please try again.');
         }
     }
 };
@@ -104,9 +110,9 @@ const validateMarks = (answer) => {
                                 <h3 class="mb-0">Attempt Details</h3>
                                 <small class="text-muted">{{ quiz.title }}</small>
                             </div>
-                            <Link :href="`/admin/quizzes/${quiz.id}`" class="btn btn-secondary">
+                            <button @click="goBack" class="btn btn-secondary">
                                 <i class="fas fa-arrow-left me-2"></i>Back to Quiz
-                            </Link>
+                            </button>
                         </div>
                         <div class="card-body">
                             <!-- Participant Info -->

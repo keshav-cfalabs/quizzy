@@ -1,6 +1,7 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { useNotifications } from '../../composables/useNotifications';
 
 const form = useForm({
     email: '',
@@ -8,9 +9,14 @@ const form = useForm({
     remember: false
 });
 
+const { showError } = useNotifications();
+
 const submit = () => {
     form.post('/login', {
         onFinish: () => form.reset('password'),
+        onError: () => {
+            showError('Invalid credentials. Please check your email and password.');
+        }
     });
 };
 </script>

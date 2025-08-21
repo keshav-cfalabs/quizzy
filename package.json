@@ -13,10 +13,12 @@
         "vite": "^7.0.4"
     },
     "dependencies": {
+        "@fortawesome/fontawesome-free": "^7.0.0",
         "@inertiajs/vue3": "^2.1.2",
         "@popperjs/core": "^2.11.8",
         "@vitejs/plugin-vue": "^6.0.1",
         "bootstrap": "^5.3.7",
+        "sweetalert2": "^11.22.4",
         "vue": "^3.5.18"
     }
 }
