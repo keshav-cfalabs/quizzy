@@ -4,16 +4,17 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\QuizController as AdminQuizController;
 use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => app()->version(),
-        'phpVersion' => PHP_VERSION,
-    ]);
+Route::get('/', fn() => Inertia::render('Home'))->name('home');
+Route::get('/about', fn() => Inertia::render('About'))->name('about');
+Route::get('/contact', fn() => Inertia::render('Contact'))->name('contact');
+
+// Legacy welcome route - redirects to home
+Route::get('/welcome', function () {
+    return redirect()->route('home');
 });
 
 // Guest quiz routes
@@ -28,11 +29,39 @@ Route::get('/quiz/{quiz}/result/{guest}', fn($quiz, $guest) => Inertia::render('
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
+    Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    Route::post('/register', [RegisterController::class, 'register']);
 });
 
-// Protected admin routes
-Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+// Protected user routes
+Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+    
+    Route::resource('quizzes', AdminQuizController::class)->names([
+        'index' => 'quizzes.index',
+        'create' => 'quizzes.create', 
+        'store' => 'quizzes.store',
+        'show' => 'quizzes.show',
+        'edit' => 'quizzes.edit',
+        'update' => 'quizzes.update',
+        'destroy' => 'quizzes.destroy',
+    ]);
+    Route::resource('quizzes.questions', QuestionController::class)->names([
+        'index' => 'quizzes.questions.index',
+        'create' => 'quizzes.questions.create',
+        'store' => 'quizzes.questions.store', 
+        'edit' => 'quizzes.questions.edit',
+        'update' => 'quizzes.questions.update',
+        'destroy' => 'quizzes.questions.destroy',
+    ]);
+    Route::get('quizzes/{quiz}/attempts/{attempt}', [AdminQuizController::class, 'showAttempt'])->name('quizzes.attempts.show');
+    Route::post('quizzes/{quiz}/attempts/{attempt}/mark', [AdminQuizController::class, 'markAnswer'])->name('quizzes.attempts.mark');
+});
+
+// Protected admin routes (keep for existing admin functionality)
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::resource('quizzes', AdminQuizController::class)->names([
         'index' => 'admin.quizzes.index',
         'create' => 'admin.quizzes.create',
@@ -42,15 +71,4 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
         'update' => 'admin.quizzes.update',
         'destroy' => 'admin.quizzes.destroy',
     ]);
-    Route::resource('quizzes.questions', QuestionController::class)->names([
-        'index' => 'admin.quizzes.questions.index',
-        'create' => 'admin.quizzes.questions.create',
-        'store' => 'admin.quizzes.questions.store',
-        'edit' => 'admin.quizzes.questions.edit',
-        'update' => 'admin.quizzes.questions.update',
-        'destroy' => 'admin.quizzes.questions.destroy',
-    ]);
-    Route::get('quizzes/{quiz}/attempts/{attempt}', [AdminQuizController::class, 'showAttempt'])->name('admin.quizzes.attempts.show');
-    Route::post('quizzes/{quiz}/attempts/{attempt}/mark', [AdminQuizController::class, 'markAnswer'])->name('admin.quizzes.attempts.mark');
-    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 });

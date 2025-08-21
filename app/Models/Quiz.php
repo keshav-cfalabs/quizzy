@@ -13,6 +13,7 @@ class Quiz extends Model
         'duration',
         'total_marks',
         'is_active',
+        'user_id',
     ];
 
     protected function casts(): array
@@ -30,5 +31,10 @@ class Quiz extends Model
     public function attempts(): HasMany
     {
         return $this->hasMany(QuizAttempt::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }

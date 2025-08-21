@@ -1,5 +1,5 @@
 <script setup>
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { useNotifications } from '../../composables/useNotifications';
 
@@ -22,12 +22,14 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Admin Login" />
+    <Head title="Login" />
 
-    <div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
-        <div class="card shadow" style="width: 400px;">
-            <div class="card-header bg-primary text-white text-center">
-                <h4 class="mb-0">Admin Login</h4>
+    <div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: var(--bs-gradient);">
+        <div class="card shadow-lg" style="width: 400px; border-radius: 12px;">
+            <div class="card-header bg-white text-center border-0" style="border-radius: 12px 12px 0 0;">
+                <img src="/quizzy_logo.png" alt="Quizzy" height="50" class="mb-3">
+                <h4 class="mb-0 text-primary">Welcome Back</h4>
+                <p class="text-muted small mb-0">Sign in to manage your quizzes</p>
             </div>
             <div class="card-body">
                 <form @submit.prevent="submit">
@@ -83,6 +85,12 @@ const submit = () => {
                             <span v-if="form.processing" class="spinner-border spinner-border-sm me-2"></span>
                             Sign In
                         </button>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <p class="mb-0">Don't have an account? 
+                            <Link href="/register" class="text-primary text-decoration-none">Sign Up</Link>
+                        </p>
                     </div>
                 </form>
             </div>

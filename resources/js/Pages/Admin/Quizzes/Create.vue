@@ -12,7 +12,7 @@ const form = useForm({
 const { showSuccess, showError } = useNotifications();
 
 const submit = () => {
-    form.post('/admin/quizzes', {
+    form.post('/quizzes', {
         onSuccess: () => {
             showSuccess('Quiz created successfully!');
         },
@@ -26,63 +26,76 @@ const submit = () => {
 <template>
     <Head title="Create Quiz" />
 
-    <div class="min-vh-100 bg-light">
+    <div class="min-vh-100" style="background: #f8fafc;">
         <!-- Navigation -->
-        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-            <div class="container">
-                <Link href="/admin/dashboard" class="navbar-brand">Admin Panel</Link>
-                <div class="navbar-nav ms-auto">
-                    <button @click="router.post('/logout')" class="btn btn-outline-light">
-                        Logout
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm border-bottom">
+            <div class="container-fluid px-4">
+                <Link href="/dashboard" class="navbar-brand d-flex align-items-center">
+                    <img src="/quizzy_logo.png" alt="Quizzy" height="32" class="me-2 bg-white rounded p-1">
+                    <span class="text-primary fw-bold fs-5">Create Quiz</span>
+                </Link>
+                <div class="navbar-nav ms-auto d-flex flex-row gap-2">
+                    <Link href="/" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-globe me-1"></i>View Site
+                    </Link>
+                    <button @click="router.post('/logout')" class="btn btn-primary btn-sm">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
                     </button>
                 </div>
             </div>
         </nav>
 
         <!-- Main Content -->
-        <div class="container mt-4">
+        <div class="container-fluid px-4 py-4">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-1 text-dark">Create New Quiz</h1>
+                    <p class="text-muted mb-0">Set up your quiz details and configuration</p>
+                </div>
+                <Link href="/quizzes" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Quizzes
+                </Link>
+            </div>
+            
+            <!-- Form Card -->
             <div class="row justify-content-center">
-                <div class="col-md-8">
-                    <div class="card shadow">
-                        <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                            <h2 class="card-title mb-0">Create New Quiz</h2>
-                            <Link href="/admin/quizzes" class="btn btn-secondary">
-                                <i class="fas fa-arrow-left me-2"></i>Back
-                            </Link>
-                        </div>
-                        <div class="card-body">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
                             <form @submit.prevent="submit">
-                                <div class="mb-3">
-                                    <label for="title" class="form-label">Quiz Title</label>
+                                <div class="mb-4">
+                                    <label for="title" class="form-label fw-semibold">Quiz Title</label>
                                     <input
                                         id="title"
                                         v-model="form.title"
                                         type="text"
-                                        class="form-control"
+                                        class="form-control form-control-lg"
                                         :class="{ 'is-invalid': form.errors.title }"
-                                        required
+                                        placeholder="Enter quiz title"
                                     />
                                     <div v-if="form.errors.title" class="invalid-feedback">
                                         {{ form.errors.title }}
                                     </div>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label for="description" class="form-label">Description</label>
+                                <div class="mb-4">
+                                    <label for="description" class="form-label fw-semibold">Description</label>
                                     <textarea
                                         id="description"
                                         v-model="form.description"
                                         class="form-control"
                                         :class="{ 'is-invalid': form.errors.description }"
-                                        rows="3"
+                                        rows="4"
+                                        placeholder="Describe what this quiz is about..."
                                     ></textarea>
                                     <div v-if="form.errors.description" class="invalid-feedback">
                                         {{ form.errors.description }}
                                     </div>
                                 </div>
 
-                                <div class="mb-3">
-                                    <label for="duration" class="form-label">Duration (minutes)</label>
+                                <div class="mb-4">
+                                    <label for="duration" class="form-label fw-semibold">Duration (minutes)</label>
                                     <input
                                         id="duration"
                                         v-model="form.duration"
@@ -98,20 +111,23 @@ const submit = () => {
                                     <div class="form-text">Leave empty for unlimited time</div>
                                 </div>
 
-                                <div class="mb-3 form-check">
-                                    <input
-                                        id="is_active"
-                                        v-model="form.is_active"
-                                        type="checkbox"
-                                        class="form-check-input"
-                                    />
-                                    <label class="form-check-label" for="is_active">
-                                        Quiz is active (visible to guests)
-                                    </label>
+                                <div class="mb-4">
+                                    <div class="form-check form-switch">
+                                        <input
+                                            id="is_active"
+                                            v-model="form.is_active"
+                                            type="checkbox"
+                                            class="form-check-input"
+                                            role="switch"
+                                        />
+                                        <label class="form-check-label fw-semibold" for="is_active">
+                                            Make quiz active (visible to participants)
+                                        </label>
+                                    </div>
                                 </div>
 
-                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                                    <Link href="/admin/quizzes" class="btn btn-secondary me-md-2">
+                                <div class="d-flex gap-3 justify-content-end">
+                                    <Link href="/quizzes" class="btn btn-outline-secondary">
                                         Cancel
                                     </Link>
                                     <button
@@ -120,6 +136,7 @@ const submit = () => {
                                         :disabled="form.processing"
                                     >
                                         <span v-if="form.processing" class="spinner-border spinner-border-sm me-2"></span>
+                                        <i v-else class="fas fa-save me-2"></i>
                                         Create Quiz
                                     </button>
                                 </div>
@@ -131,3 +148,15 @@ const submit = () => {
         </div>
     </div>
 </template>
+
+<style scoped>
+.form-control:focus {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+}
+
+.form-control-lg {
+    font-size: 1.1rem;
+    padding: 0.75rem 1rem;
+}
+</style>

@@ -1,28 +1,20 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { onMounted } from 'vue';
+import { router } from '@inertiajs/vue3';
 
-defineProps({
-    canLogin: {
-        type: Boolean,
-    },
-    canRegister: {
-        type: Boolean,
-    },
-    laravelVersion: {
-        type: String,
-        required: true,
-    },
-    phpVersion: {
-        type: String,
-        required: true,
-    },
+// Redirect to home page
+onMounted(() => {
+    router.visit('/');
 });
 </script>
 
 <template>
-    <Head title="Welcome" />
-
-    <div class="bg-light text-dark min-vh-100">
-     Hello World
+    <div class="d-flex justify-content-center align-items-center min-vh-100">
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3">Redirecting to homepage...</p>
+        </div>
     </div>
 </template>

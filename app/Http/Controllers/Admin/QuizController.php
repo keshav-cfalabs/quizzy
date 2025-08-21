@@ -16,7 +16,9 @@ class QuizController extends Controller
      */
     public function index()
     {
-        $quizzes = Quiz::withCount(['questions', 'attempts'])->paginate(10);
+        $quizzes = Quiz::where('user_id', auth()->id())
+            ->withCount(['questions', 'attempts'])
+            ->paginate(10);
 
         return Inertia::render('Admin/Quizzes/Index', [
             'quizzes' => $quizzes,
@@ -43,7 +45,9 @@ class QuizController extends Controller
             'is_active' => ['boolean'],
         ]);
 
-        Quiz::create($request->all());
+        $data = $request->all();
+        $data['user_id'] = auth()->id();
+        Quiz::create($data);
 
         return redirect()->route('admin.quizzes.index')->with('success', 'Quiz created successfully.');
     }
@@ -53,6 +57,10 @@ class QuizController extends Controller
      */
     public function show(Quiz $quiz)
     {
+        if ($quiz->user_id !== auth()->id()) {
+            abort(403);
+        }
+        
         $quiz->load([
             'questions.options', 
             'attempts' => function($query) {
@@ -77,6 +85,10 @@ class QuizController extends Controller
      */
     public function edit(Quiz $quiz)
     {
+        if ($quiz->user_id !== auth()->id()) {
+            abort(403);
+        }
+        
         return Inertia::render('Admin/Quizzes/Edit', [
             'quiz' => $quiz,
         ]);
@@ -87,6 +99,10 @@ class QuizController extends Controller
      */
     public function update(Request $request, Quiz $quiz)
     {
+        if ($quiz->user_id !== auth()->id()) {
+            abort(403);
+        }
+        
         $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
@@ -104,9 +120,13 @@ class QuizController extends Controller
      */
     public function destroy(Quiz $quiz)
     {
+        if ($quiz->user_id !== auth()->id()) {
+            abort(403);
+        }
+        
         $quiz->delete();
 
-        return redirect()->route('admin.quizzes.index')->with('success', 'Quiz deleted successfully.');
+        return redirect()->route('quizzes.index')->with('success', 'Quiz deleted successfully.');
     }
 
     public function showAttempt(Quiz $quiz, QuizAttempt $attempt)

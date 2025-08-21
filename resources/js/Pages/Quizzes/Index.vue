@@ -1,6 +1,7 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
 import { ref, onMounted } from 'vue';
+import AppLayout from '../../Components/Layout/AppLayout.vue';
 
 const quizzes = ref([]);
 const loading = ref(true);
@@ -23,79 +24,67 @@ onMounted(() => {
 
 <template>
     <Head title="Available Quizzes" />
-
-    <div class="min-vh-100 bg-light">
-        <!-- Header -->
-        <header class="bg-primary text-white py-4">
-            <div class="container">
-                <div class="row">
-                    <div class="col-12">
-                        <h1 class="display-4">Quiz App</h1>
-                        <p class="lead">Test your knowledge with our interactive quizzes</p>
-                    </div>
-                </div>
+    
+    <AppLayout>
+        <div class="container py-4">
+            <div class="text-center mb-4">
+                <h1 class="h2 fw-bold">Available Quizzes</h1>
+                <p class="text-muted">Test your knowledge with our interactive quizzes</p>
             </div>
-        </header>
+            
+            <!-- Loading -->
+            <div v-if="loading" class="text-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 text-muted">Loading quizzes...</p>
+            </div>
 
-        <!-- Main Content -->
-        <div class="container mt-4">
-            <div class="row">
-                <div class="col-12">
-                    <h2 class="mb-4">Available Quizzes</h2>
-                    
-                    <!-- Loading -->
-                    <div v-if="loading" class="text-center py-4">
-                        <div class="spinner-border" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                    </div>
-
-                    <!-- Quiz Cards -->
-                    <div v-else-if="quizzes.length" class="row">
-                        <div v-for="quiz in quizzes" :key="quiz.id" class="col-md-6 col-lg-4 mb-4">
-                            <div class="card h-100 shadow-sm">
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title">{{ quiz.title }}</h5>
-                                    <p class="card-text flex-grow-1">{{ quiz.description || 'No description available' }}</p>
-                                    
-                                    <div class="mt-auto">
-                                        <div class="d-flex justify-content-between align-items-center mb-3">
-                                            <small class="text-muted">
-                                                <i class="fas fa-question-circle me-1"></i>
-                                                {{ quiz.questions_count }} questions
-                                            </small>
-                                            <small class="text-muted" v-if="quiz.duration">
-                                                <i class="fas fa-clock me-1"></i>
-                                                {{ quiz.duration }} min
-                                            </small>
-                                        </div>
-                                        
-                                        <Link :href="`/quiz/${quiz.id}`" class="btn btn-primary w-100">
-                                            Start Quiz
-                                        </Link>
-                                    </div>
+            <!-- Quiz Cards -->
+            <div v-else-if="quizzes.length" class="row g-4">
+                <div v-for="quiz in quizzes" :key="quiz.id" class="col-md-6 col-lg-4">
+                    <div class="card h-100 quiz-card">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title text-primary">{{ quiz.title }}</h5>
+                            <p class="card-text flex-grow-1">{{ quiz.description || 'Test your knowledge with this interactive quiz' }}</p>
+                            <div class="quiz-meta mb-3">
+                                <div class="d-flex justify-content-between text-muted small">
+                                    <span><i class="fas fa-question-circle me-1"></i>{{ quiz.questions_count || 0 }} questions</span>
+                                    <span><i class="fas fa-clock me-1"></i>{{ quiz.duration ? `${quiz.duration} min` : 'No limit' }}</span>
                                 </div>
                             </div>
+                            <Link :href="`/quiz/${quiz.id}`" class="btn btn-primary">
+                                <i class="fas fa-play me-2"></i>Start Quiz
+                            </Link>
                         </div>
-                    </div>
-
-                    <!-- No Quizzes -->
-                    <div v-else class="text-center py-5">
-                        <div class="mb-4">
-                            <i class="fas fa-question-circle fa-4x text-muted"></i>
-                        </div>
-                        <h3 class="text-muted">No quizzes available</h3>
-                        <p class="text-muted">Check back later for new quizzes!</p>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Footer -->
-        <footer class="bg-dark text-white text-center py-3 mt-5">
-            <div class="container">
-                <p class="mb-0">&copy; 2024 Quiz App. Built with Laravel & Vue.js</p>
+            <!-- No Quizzes -->
+            <div v-else class="text-center py-4">
+                <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted mb-2">No Quizzes Available</h4>
+                <p class="text-muted mb-3">Check back later for new quizzes!</p>
+                <Link href="/" class="btn btn-primary">Back to Home</Link>
             </div>
-        </footer>
-    </div>
+        </div>
+    </AppLayout>
 </template>
+
+<style scoped>
+.quiz-card {
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.quiz-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.quiz-meta {
+    border-top: 1px solid #e9ecef;
+    padding-top: 1rem;
+}
+</style>
